@@ -25,9 +25,19 @@ User manual: [PDF](SpinLab_User_Manual_EN.pdf) · [Word](SpinLab_User_Manual_EN.
 
 ## Authors
 
-Copyright (C) 2026 Chun-Chuen Yang（楊仲準）  
-Department of Physics, National Central University, Taiwan  
-國立中央大學 物理學系
+Chun-Chuen Yang（楊仲準）  
+Magnetic and Energy Materials Laboratory, Department of Physics, National Central University, Taiwan  
+國立中央大學物理學系 磁性與能源材料實驗室
+
+Copyright (C) 2026 Chun-Chuen Yang
+
+[線上版 Online version](https://sites.google.com/view/magneticenergylab/%E5%85%AC%E7%94%A8%E7%A8%8B%E5%BC%8F/spinlab%E8%87%AA%E6%97%8B%E6%B3%A2%E8%A8%88%E7%AE%97) · [實驗室網站 Laboratory website](https://sites.google.com/view/magneticenergylab/)
+
+## Acknowledgements
+
+Supported by the National Science and Technology Council (NSTC), Taiwan, including grant NSTC 115-2112-M-008-019.
+
+本程式之開發感謝國家科學及技術委員會（NSTC）專題研究計畫「高熵尖晶石氧化物之基礎物性、AI 輔助 EXAFS 局域結構分析與磁場調控電池應用研究」（計畫編號：NSTC 115-2112-M-008-019）之支持。
 
 ## License
 
