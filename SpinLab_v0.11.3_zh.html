@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <link rel="artifact-thumbnail" href="thumb.png">
 <!--
-  SpinLab — linear spin-wave calculator (HTML/JavaScript), version 0.11.1
+  SpinLab — linear spin-wave calculator (HTML/JavaScript), version 0.11.3
   Copyright (C) 2026 Chun-Chuen Yang (楊仲準), Department of Physics, National Central University
 
   This program is free software: you can redistribute it and/or modify
@@ -30,6 +30,9 @@
          interaction, space-group symmetry (bond classes, DM symmetrisation),
          CIF import, single-k incommensurate structures in the rotating frame,
          magnetic form factors, powder average S(|Q|,ω), experimental data overlay.
+    v0.11.3 (2026-12-30) a structure without exchange constants shows a note instead of a
+         flat colour field.
+    v0.11.2 (2026-12-30) the figures follow the dispersion and powder fits while they run.
     v0.11.1 (2026-12-28) dispersion fit: larger finite-difference step; with the earlier step, rounding
       near zero-energy modes could change the fitted errors by a factor of about two.
     v0.11.0 (2026-12-28) precision setting for the powder average and the inelastic model: fast GPU
@@ -134,7 +137,7 @@
   Corresponding Source: this single HTML file is the complete, unminified
   source code of the program.
 -->
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -184,7 +187,7 @@ const cmap = (t, n) => { if (typeof n === 'function') return n(Math.min(1, Math.
 const IC = { ptr: 'M4 2l9 8-4 .6 2.4 4.6-2 1L7 11.6 4 14z', zbox: 'M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M8 5v6M5 8h6', zin: 'M7 2a5 5 0 100 10A5 5 0 007 2zM11 11l4 4M7 5v4M5 7h4', zout: 'M7 2a5 5 0 100 10A5 5 0 007 2zM11 11l4 4M5 7h4', home: 'M2 8l6-6 6 6M4 7v7h8V7', pan: 'M8 1v14M1 8h14M8 1L6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2', lens: 'M7 2a5 5 0 100 10A5 5 0 007 2zM11 11l4 4M4.5 6a3 3 0 012-1.6', read: 'M8 1v5M8 10v5M1 8h5M10 8h5M8 7.5v1', text: 'M3 3h10M8 3v11M3 3v2M13 3v2M6 14h4', line: 'M2 14L14 2', arrow: 'M2 14L13 3M13 3H7.5M13 3v5.5', rect: 'M2 4h12v8H2z', oval: 'M8 4c4 0 6 2 6 4s-2 4-6 4-6-2-6-4 2-4 6-4z', hline: 'M1 8h3M6 8h4M12 8h3', vline: 'M8 1v3M8 6v4M8 12v3', grid: 'M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12', leg: 'M2 3h12v10H2zM4 6h3M9 6h3M4 10h3M9 10h3', undo: 'M6 3L2 7l4 4M2 7h7a4 4 0 010 8H7', redo: 'M10 3l4 4-4 4M14 7H7a4 4 0 000 8h2', fmt: 'M8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15M3 3l1.8 1.8M11.2 11.2L13 13M13 3l-1.8 1.8M4.8 11.2L3 13', del: 'M3 4h10M6 4V2h4v2M4 4l1 10h6l1-10', img: 'M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3M10.5 6h.1', csv: 'M8 2v8M5 7l3 3 3-3M2 13h12' };
 class Plot {
   constructor(box, id, name) { this.id = id; this.name = name || (() => id); this.S = S0(); this.un = []; this.re = []; this.tool = 'ptr'; plots.set(id, this); this.box = typeof box === 'string' ? document.getElementById(box) : box; this.box.classList.add('lk');
-    this.bar = h('div', { class: 'lk-bar', role: 'toolbar' }); this.cv = h('canvas', { class: 'lk-cv', tabindex: 0 }); this.tip = h('div', { class: 'lk-tip' }); this.rb = h('div', { class: 'lk-rb' }); this.wrap = h('div', { class: 'lk-wrap' }, this.cv, this.tip, this.rb); this.msg = h('div', { class: 'lk-msg' }); this.box.replaceChildren(this.bar, this.wrap, this.msg); this.buildBar(); this.bind(); let w0 = 0; new ResizeObserver(() => { const w = this.wrap.clientWidth; if (!w) w0 = 0; else if (Math.abs(w - w0) > 1 || this.late) { w0 = w; requestAnimationFrame(() => this.draw()); } }).observe(this.wrap); if (STY[id]) this.S = Object.assign(S0(), clone(STY[id])); }
+    this.bar = h('div', { class: 'lk-bar', role: 'toolbar' }); this.cv = h('canvas', { class: 'lk-cv', tabindex: 0 }); this.tip = h('div', { class: 'lk-tip' }); this.rb = h('div', { class: 'lk-rb' }); this.wrap = h('div', { class: 'lk-wrap' }, this.cv, this.tip, this.rb); this.msg = h('div', { class: 'lk-msg' }); this.box.replaceChildren(this.bar, this.wrap, this.msg); this.buildBar(); this.bind(); let w0 = 0, w1 = 0, t1 = 0; /* 捲軸出現／消失造成寬度來回時，停在較窄的一邊，避免每幀重畫 */ new ResizeObserver(() => { const w = this.wrap.clientWidth, t = performance.now(); if (!w) w0 = 0; else if (Math.abs(w - w0) > 1 || this.late) { if (!this.late && w > w0 && w - w0 < 40 && Math.abs(w - w1) <= 1 && t - t1 < 400) return; w1 = w0; w0 = w; t1 = t; requestAnimationFrame(() => this.draw()); } }).observe(this.wrap); if (STY[id]) this.S = Object.assign(S0(), clone(STY[id])); }
   set(spec) { this.sp = spec; this.room = 0; this.ex = 0; this.draw(); return this; }
   push() { this.un.push(JSON.stringify(this.S)); if (this.un.length > 60) this.un.shift(); this.re = []; }
   chg() { STY[this.id] = this.S; this.draw(); touch(); this.onChg && this.onChg(); }
@@ -232,7 +235,7 @@ class Plot {
       c.strokeStyle = a.color; c.fillStyle = a.color; c.lineWidth = a.w; c.setLineDash(DASH[a.dash] || []); c.beginPath(); if (a.t === 'rect') c.rect(x1, y1, x2 - x1, y2 - y1); else if (a.t === 'oval') c.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 0, 6.2832); else { c.moveTo(x1, y1); c.lineTo(x2, y2); } c.stroke(); c.setLineDash([]); if (a.t === 'arrow') { const q = Math.atan2(y2 - y1, x2 - x1), r = 5 + 2.5 * a.w; c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - r * Math.cos(q - .4), y2 - r * Math.sin(q - .4)); c.lineTo(x2 - r * Math.cos(q + .4), y2 - r * Math.sin(q + .4)); c.fill(); } H.push({ k: 'ann:' + a.id, seg: a.t === 'line' || a.t === 'arrow' ? [x1, y1, x2, y2] : null, b: [Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)], z: 9 }); });
     if (live && this.sel) { const s = H.find(o => o.k === this.sel); if (s && s.b) { c.strokeStyle = '#2a78d6'; c.lineWidth = .8; c.setLineDash([3, 2]); c.strokeRect(s.b[0] - 2, s.b[1] - 2, s.b[2] + 4, s.b[3] + 4); c.setLineDash([]); } } return H; }
   audit() { const c = h('canvas'); c.width = c.height = 8; const T = [], G = this.g, H = this.paint(c.getContext('2d'), 1, false), t = H.filter(o => /^(xt|yt|leg|lab:|ann:)/.test(o.k) && !o.seg), hit = (a, b) => a[0] < b[0] + b[2] - 1 && b[0] < a[0] + a[2] - 1 && a[1] < b[1] + b[3] - 1 && b[1] < a[1] + a[3] - 1; const ax = H.filter(o => o.k === 'x' || o.k === 'y').map(o => o.k === 'y' ? { k: 'ynum', b: [o.b[0] + 4, o.b[1], o.b[2] - 14, o.b[3]] } : { k: 'xnum', b: [o.b[0], o.b[1] + 9, o.b[2], o.b[3] - 14] }), A0 = [...t, ...ax]; for (let i = 0; i < A0.length; i++) for (let j = i + 1; j < A0.length; j++) if (hit(A0[i].b, A0[j].b)) T.push(A0[i].k + ' × ' + A0[j].k); for (const o of t) { if (o.b[0] < -1 || o.b[1] < -1 || o.b[0] + o.b[2] > PG.w + (this.ex || 0) + 1 || o.b[1] + o.b[3] > PG.h + 1) T.push(o.k + ' outside page'); const n = this.D.filter(d => d[0] > o.b[0] && d[0] < o.b[0] + o.b[2] && d[1] > o.b[1] && d[1] < o.b[1] + o.b[3]).length; if (n) T.push(`${o.k} covers ${n} points`); } this.draw(); return T; }
-  draw() { if (!this.sp) return; const w = this.wrap.clientWidth; this.late = !w; if (!w) return; const d = window.devicePixelRatio || 1, W = PG.w + (this.ex || 0), k = w / W * d; this.k = w / W; this.cv.width = Math.round(W * k); this.cv.height = Math.round(PG.h * k); this.cv.style.height = PG.h * this.k + 'px'; this.grew = 0; this.H = this.paint(this.cv.getContext('2d'), k, true); this.hi = null; if (this.grew) this.draw(); }
+  draw(w = this.wrap.clientWidth) { if (!this.sp) return; this.late = !w; if (!w) return; const d = window.devicePixelRatio || 1, W = PG.w + (this.ex || 0), k = w / W * d; this.k = w / W; this.cv.width = Math.round(W * k); this.cv.height = Math.round(PG.h * k); this.cv.style.height = PG.h * this.k + 'px'; this.grew = 0; this.H = this.paint(this.cv.getContext('2d'), k, true); this.hi = null; if (this.grew) this.draw(w); }
   canvas(dpi = 300) { const c = h('canvas'), k = dpi / 72; const go = () => { this.grew = 0; c.width = Math.round((PG.w + (this.ex || 0)) * k); c.height = Math.round(PG.h * k); this.paint(c.getContext('2d'), k, false); }; go(); if (this.grew) go(); this.maps && this.wrap.clientWidth && this.draw(); return c; }
   png(dpi) { const c = this.canvas(dpi); return pngBlob(c, dpi); }
   rows() { const s = (this.sp.series || []).filter((q, i) => this.ser(q, i).show), xt = plain(this.S.x.title ?? this.sp.x?.title ?? 'x'), yt = plain(this.S.y.title ?? this.sp.y?.title ?? 'y'), sp = t => { const m = t.match(/^(.*?)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/); return m ? [m[1], m[2]] : [t, '']; }, R = [[], [], []], n = Math.max(0, ...s.map(q => q.x.length)); s.forEach(q => { const [a, b] = sp(xt), [u, v] = sp(yt), nm = plain(q.name || q.id); R[0].push(a, u); R[1].push(b, v); R[2].push(nm, nm); if (q.e) { R[0].push('Error'); R[1].push(v); R[2].push(nm + ' (1σ)'); } }); for (let j = 0; j < n; j++) R.push(s.flatMap(q => [q.x[j] ?? '', q.y[j] ?? '', ...(q.e ? [q.e[j] ?? ''] : [])])); return this.sp.data ? this.sp.data() : R; }
@@ -277,7 +280,9 @@ function panel(P, key, ev) { closePanel(); const S = P.S, sp = P.sp; let first =
   else if (key.startsWith('ann:')) { P.push(); first = false; const a = P.own(key.slice(4)); T = L('物件', 'Object'); B = [sec(T, a.t === 'text' ? [txt(L('文字', 'Text'), a.text, v => a.text = v, 1), font(a.f)] : [col(L('顏色', 'Colour'), a.color, v => a.color = v), num(L('粗細', 'Width'), a.w, nz(v => a.w = v)), dash(a.dash, v => a.dash = v)], h('button', { type: 'button', onclick: () => { P.sel = key; P.act('del'); } }, L('刪除', 'Delete')))]; }
   else if (key.startsWith('ref:')) { T = L('參考線', 'Reference line'); B = [refS(key[4])]; }
   else { T = L('圖面', 'Figure'); B = [gridS(), refS('x'), refS('y'), sec(L('曲線（點選編輯）', 'Curves (click to edit)'), (sp.series || []).map(s => h('button', { type: 'button', onclick: () => panel(P, 'ser:' + s.id) }, plain(s.name || s.id)))), sec(L('圖面', 'Figure'), col(L('背景', 'Background'), S.bg, v => S.bg = v), h('button', { type: 'button', onclick: () => { P.push(); P.S = S0(); P.chg(); closePanel(); } }, L('全部恢復規範預設', 'Reset to the style guide')))]; }
-  PN = h('div', { class: 'lk-pn', role: 'dialog', 'data-no-i18n': '' }, h('header', {}, h('b', {}, T), h('button', { type: 'button', 'aria-label': L('關閉', 'Close'), onclick: () => { P.sel = null; P.draw(); closePanel(); } }, '×')), ...B); const hd = PN.firstChild; hd.onpointerdown = e => { if (e.target.tagName === 'BUTTON') return; const r = PN.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; hd.setPointerCapture(e.pointerId); hd.onpointermove = q => { PN.style.left = q.clientX - dx + 'px'; PN.style.top = q.clientY - dy + 'px'; PN.style.right = 'auto'; PN.style.bottom = 'auto'; }; hd.onpointerup = () => { hd.onpointermove = null; }; }; document.body.append(PN); }
+  PN = h('div', { class: 'lk-pn', role: 'dialog', 'data-no-i18n': '' }, h('header', {}, h('b', {}, T), h('button', { type: 'button', 'aria-label': L('關閉', 'Close'), onclick: () => { P.sel = null; P.draw(); closePanel(); } }, L('✕ 關閉視窗', '✕ Close'))), ...B); const hd = PN.firstChild; hd.onpointerdown = e => { if (e.target.tagName === 'BUTTON') return; const x0 = PN.offsetLeft, y0 = PN.offsetTop, cx = e.clientX, cy = e.clientY; hd.setPointerCapture(e.pointerId); hd.onpointermove = q => { PN.style.left = x0 + q.clientX - cx + 'px'; PN.style.top = y0 + q.clientY - cy + 'px'; }; hd.onpointerup = () => { hd.onpointermove = null; }; }; PN.lkP = P; if (getComputedStyle(P.box).position === 'static') P.box.style.position = 'relative'; P.box.append(PN); midPanel(); }
+// the panel sits in the middle of its figure and moves with it, independent of the length of the page or of an embedding frame
+function midPanel() { const W = PN.lkP.wrap, w = W.clientWidth, H = W.clientHeight; PN.style.width = Math.min(360, w - 12) + 'px'; PN.style.maxHeight = Math.max(300, H - 16) + 'px'; PN.style.left = W.offsetLeft + Math.max(6, (w - PN.offsetWidth) / 2) + 'px'; PN.style.top = W.offsetTop + (H - PN.offsetHeight) / 2 + 'px'; }
 /* ===== files ===== */
 const enc = new TextEncoder(), CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })(), crc = u => { let c = ~0; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
 const u8 = async d => typeof d === 'string' ? enc.encode(d) : d instanceof Blob ? new Uint8Array(await d.arrayBuffer()) : d;
@@ -320,9 +325,16 @@ async function onW(k, src, f, T, sh, i0, out, prog) { if (CP.src !== src) wk(src
 let lock = Promise.resolve(); function run(...a) { const p = lock.then(() => run1(...a)); lock = p.catch(() => {}); return p; } // one job at a time: the workers are shared
 async function run1(src, f, T, sh, prog) { const out = new Array(T.length); let i = 0, t1 = 0, dn = 0; const fn = globalThis[f] || (run1.c = run1.c || {})[f] || (run1.c[f] = new Function(src + `;return ${f}`)()), pr = () => prog && prog(++dn, T.length); CP.last = { src, f, T, sh }; const one = async () => { const t = performance.now(); out[i] = await fn(T[i], sh); i++; pr(); t1 = performance.now() - t; await new Promise(r => setTimeout(r, 0)); }; if (CP.mode !== 'multi' || !CP.ok) await one(); if (CP.mode !== 'one' && CP.ok && CP.hw > 1 && T.length - i > 1 && (CP.mode === 'multi' || (T.length - i) * t1 > 150)) { const k = Math.min(T.length - i, CP.best || Math.max(2, CP.hw - 1)); try { const n = T.length - i, ms = await onW(k, src, f, T, sh, i, out, pr); CP.now = { k, sp: t1 ? n * t1 / ms : 0 }; compUI(); return out; } catch (e) { if (e.message !== 'worker') throw e; CP.ok = false; dn = i; } } while (i < T.length) await one(); CP.now = { k: 1 }; compUI(); return out; }
 async function speed() { const q = CP.last; if (!q) return L('請先執行一次計算', 'Run a calculation first'); const r = {}; let c = [1]; for (let k = 2; k < CP.hw; k *= 2) c.push(k); if (CP.hw > 1) c.push(CP.hw); for (const k of c) { const T = Array.from({ length: Math.max(3, 2 * k) }, (_, i) => q.T[i % q.T.length]); await onW(k, q.src, q.f, T.slice(0, k), q.sh, 0, []); r[k] = T.length / await onW(k, q.src, q.f, T, q.sh, 0, []); } CP.log = r; CP.best = c.reduce((a, b) => r[b] > r[a] * 1.05 ? b : a); compUI(); return ''; }
-function compUI() { const E = UI.cp && document.getElementById(UI.cp); if (!E) return; E.classList.add('lk'); const m = h('span', { class: 'lk-msg' }), n = CP.now; m.textContent = L(`偵測到 ${CP.hw} 個邏輯核心`, `${CP.hw} logical cores`) + (n ? L(`；上次使用 ${n.k} 執行緒`, `; last run used ${n.k} thread(s)`) + (n.sp > 1.05 ? L(`，約 ${n.sp.toFixed(1)} 倍速`, `, about ${n.sp.toFixed(1)}×`) : '') : '') + (CP.ok ? '' : L('；瀏覽器不允許背景執行緒', '; background threads are blocked')); const s = h('select', { onchange: e => { CP.mode = e.target.value; try { localStorage.setItem('lk_cp', CP.mode); } catch { } } }, [['auto', L('自動（選最快）', 'Automatic (fastest)')], ['one', L('單執行緒', 'Single thread')], ['multi', L('多核心', 'Multi-core')]].map(([v, t]) => h('option', { value: v, selected: v === CP.mode }, t))); E.replaceChildren(h('div', { class: 'lk-r' }, h('label', {}, L('運算方式 ', 'Computing '), s), h('button', { type: 'button', class: 'lk-b', onclick: async e => { m.textContent = L('測速中…', 'Testing…'); e.target.disabled = true; try { const t = await speed(); if (t) { m.textContent = t; e.target.disabled = false; } } catch (x) { m.textContent = x.message; e.target.disabled = false; } } }, L('重新測速', 'Speed test')), m), CP.log ? h('table', { class: 'lk-tb' }, Object.keys(CP.log).map(k => h('tr', {}, h('td', {}, L(`${k} 執行緒`, `${k} thread(s)`)), h('td', {}, (CP.log[k] / CP.log[1]).toFixed(2) + '×'), h('td', { style: 'width:50%' }, h('div', { style: `height:8px;border-radius:4px;background:var(--lk-a);width:${100 * CP.log[k] / Math.max(...Object.values(CP.log))}%` }))))) : ''); }
-const CSS = '.lk{--lk-a:#2a78d6}.lk-bar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:3px;border:1px solid #c9d0da;border-bottom:0;background:#eef1f6;border-radius:6px 6px 0 0}.lk-bar button{width:30px;height:30px;min-height:30px;padding:0;border:1px solid transparent;border-radius:4px;background:none;color:#1e2a44;cursor:pointer;display:grid;place-items:center;font:600 11px Arial,sans-serif}.lk-bar button.lk-t{width:auto;padding:0 7px;border-color:#b9c3d1;background:#fff}.lk-bar button:hover{background:#dbe4f0}.lk-bar button.on{background:#fff;border-color:var(--lk-a);color:var(--lk-a)}.lk-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.lk-bar select{width:auto;min-height:30px;height:30px;padding:0 4px;font-size:12px;border:1px solid #b9c3d1;border-radius:4px;background:#fff;color:#1e2a44}.lk-sep{width:1px;height:20px;background:#c3ccd8;margin:0 3px}.lk-wrap{position:relative;border:1px solid #c9d0da;border-radius:0 0 6px 6px;overflow:hidden;background:#fff}.lk-cv{display:block;width:100%;outline-offset:-2px;touch-action:pan-y}.lk-tip{position:absolute;display:none;pointer-events:none;background:#14171c;color:#fff;font:13px Arial,sans-serif;padding:4px 8px;border-radius:5px;white-space:pre;z-index:3}.lk-rb{position:absolute;display:none;pointer-events:none;border:1.5px dashed #e0115f}.lk-msg{font-size:13px;opacity:.8;margin:4px 0;min-height:1em}.lk-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.lk-r label{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0}.lk-r select,.lk-r input{width:auto}.lk-b{min-height:38px;padding:0 13px;border:1px solid #b9c3d1;border-radius:8px;background:#fff;color:#1e2a44;font-weight:600;cursor:pointer}.lk-b.pri{background:var(--lk-a);border-color:var(--lk-a);color:#fff}.lk-b:disabled{opacity:.5}.lk-tb td{font-size:13px;padding:3px 6px}.lk-pn{position:fixed;right:14px;bottom:14px;z-index:9999;width:min(360px,calc(100vw - 28px));max-height:78vh;overflow:auto;background:#fff;color:#14171c;border:1px solid #aab4c2;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.28);font:14px/1.4 Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif}.lk-pn header{all:unset;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#1e2a44;color:#fff;padding:7px 12px;cursor:move;z-index:1}.lk-pn header button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;min-height:30px;padding:0 6px}.lk-pn details{margin:0;padding:4px 12px;border-bottom:1px solid #e3e6ea}.lk-pn summary{cursor:pointer;font-weight:700;padding:4px 0}.lk-g{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:4px 0 8px}.lk-pn label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#4d535c;margin:0}.lk-pn *{box-sizing:border-box}.lk-pn input,.lk-pn select,.lk-pn textarea{width:100%;min-height:32px;padding:4px 6px;border:1px solid #c3ccd8;border-radius:5px;background:#fff;color:#14171c;font-size:14px}.lk-pn input[type=checkbox]{width:18px;min-height:18px}.lk-pn .lk-g>button{min-height:34px;border:1px solid #b9c3d1;border-radius:6px;background:#f4f6f9;color:#14171c;cursor:pointer}.lk-full{grid-column:1/-1}.lk-gk{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0}.lk-gk button{width:24px;height:24px;min-height:24px;padding:0;border:1px solid #d5dbe4;border-radius:4px;background:#fafbfc;color:#14171c;cursor:pointer;font:14px "Times New Roman",serif}';
-function init(o) { A = Object.assign(A, o); if (o.name) { A.name0 = o.name; A.name = () => A.nm || A.name0() || 'data'; } document.head.append(h('style', { html: CSS })); if (o.compute) UI.cp = o.compute; document.addEventListener('change', e => { if (!e.target.closest('.lk-pn')) touch(); }, true); }
+const cpMode = () => ({ auto: L('自動', 'automatic'), one: L('單執行緒', '1 thread'), multi: L('多核心', 'multi-core') })[CP.mode] || CP.mode;
+function cpHead() { // button in the page header with a panel, so that the choice is visible on every tab
+  const H = UI.cpAt && document.querySelector(UI.cpAt); if (!H) return; if (!UI.cpb || !UI.cpb.isConnected) { if (UI.cpp) UI.cpp.remove(); const b = UI.cpb = h('button', { type: 'button', class: 'lk-cpb', 'data-no-i18n': '', translate: 'no' }), p = UI.cpp = h('div', { class: 'lk-cpp lk', 'data-no-i18n': '', translate: 'no' }, UI.cpq = h('div', {}), UI.cpn = h('p', {})); p.hidden = true; H.append(b); document.body.append(p);
+    b.onclick = () => { p.hidden = !p.hidden; if (p.hidden) return; compUI(); const r = b.getBoundingClientRect(), w = Math.min(430, innerWidth - 16); p.style.width = w + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; p.style.top = Math.min(r.bottom + 6, innerHeight - 60) + 'px'; };
+    document.addEventListener('pointerdown', e => { if (!p.hidden && !p.contains(e.target) && !b.contains(e.target)) p.hidden = true; }, true); }
+  UI.cpb.textContent = '⚙ ' + L('運算方式：', 'Computing: ') + cpMode() + (CP.now ? ` · ${CP.now.k}/${CP.hw}` : ''); UI.cpb.title = L(`偵測到 ${CP.hw} 個邏輯核心`, `${CP.hw} logical cores`) + (CP.now ? L(`；上次使用 ${CP.now.k} 執行緒`, `; last run used ${CP.now.k} thread(s)`) : ''); UI.cpn.textContent = UI.cpNote ? L(...UI.cpNote) : ''; }
+function compUI() { cpHead(); for (const E of [UI.cp && document.getElementById(UI.cp), UI.cpq]) if (E) compBox(E); }
+function compBox(E) { E.classList.add('lk'); const m = h('span', { class: 'lk-msg' }), n = CP.now; m.textContent = L(`偵測到 ${CP.hw} 個邏輯核心`, `${CP.hw} logical cores`) + (n ? L(`；上次使用 ${n.k} 執行緒`, `; last run used ${n.k} thread(s)`) + (n.sp > 1.05 ? L(`，約 ${n.sp.toFixed(1)} 倍速`, `, about ${n.sp.toFixed(1)}×`) : '') : '') + (CP.ok ? '' : L('；瀏覽器不允許背景執行緒', '; background threads are blocked')); const s = h('select', { onchange: e => { CP.mode = e.target.value; try { localStorage.setItem('lk_cp', CP.mode); } catch { } compUI(); } }, [['auto', L('自動（選最快）', 'Automatic (fastest)')], ['one', L('單執行緒', 'Single thread')], ['multi', L('多核心', 'Multi-core')]].map(([v, t]) => h('option', { value: v, selected: v === CP.mode }, t))); E.replaceChildren(h('div', { class: 'lk-r' }, h('label', {}, L('運算方式 ', 'Computing '), s), h('button', { type: 'button', class: 'lk-b', onclick: async e => { m.textContent = L('測速中…', 'Testing…'); e.target.disabled = true; try { const t = await speed(); if (t) { m.textContent = t; e.target.disabled = false; } } catch (x) { m.textContent = x.message; e.target.disabled = false; } } }, L('重新測速', 'Speed test')), m), CP.log ? h('table', { class: 'lk-tb' }, Object.keys(CP.log).map(k => h('tr', {}, h('td', {}, L(`${k} 執行緒`, `${k} thread(s)`)), h('td', {}, (CP.log[k] / CP.log[1]).toFixed(2) + '×'), h('td', { style: 'width:50%' }, h('div', { style: `height:8px;border-radius:4px;background:var(--lk-a);width:${100 * CP.log[k] / Math.max(...Object.values(CP.log))}%` }))))) : ''); }
+const CSS = '.lk-cpb{width:auto;flex:none;min-height:30px;padding:4px 10px;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;font:600 13px Arial,"Microsoft JhengHei",sans-serif;white-space:nowrap;cursor:pointer}.lk-cpp{position:fixed;z-index:9999;box-sizing:border-box;padding:10px 12px;border:1px solid #9fb0c8;border-radius:9px;background:#fff;color:#14171c;box-shadow:0 8px 28px rgba(0,0,0,.35);font:14px Arial,"Microsoft JhengHei",sans-serif;text-align:left}.lk-cpp[hidden]{display:none}.lk-cpp p{margin:6px 0 0;font-size:13px;color:#3c4656}.lk-cpp select{width:auto;color:#14171c;background:#fff}.lk-cpp label,.lk-cpp .lk-msg{color:#14171c}.lk{--lk-a:#2a78d6}.lk-bar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:3px;border:1px solid #c9d0da;border-bottom:0;background:#eef1f6;border-radius:6px 6px 0 0}.lk-bar button{width:30px;height:30px;min-height:30px;padding:0;border:1px solid transparent;border-radius:4px;background:none;color:#1e2a44;cursor:pointer;display:grid;place-items:center;font:600 11px Arial,sans-serif}.lk-bar button.lk-t{width:auto;padding:0 7px;border-color:#b9c3d1;background:#fff}.lk-bar button:hover{background:#dbe4f0}.lk-bar button.on{background:#fff;border-color:var(--lk-a);color:var(--lk-a)}.lk-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.lk-bar select{width:auto;min-height:30px;height:30px;padding:0 4px;font-size:12px;border:1px solid #b9c3d1;border-radius:4px;background:#fff;color:#1e2a44}.lk-sep{width:1px;height:20px;background:#c3ccd8;margin:0 3px}.lk-wrap{position:relative;border:1px solid #c9d0da;border-radius:0 0 6px 6px;overflow:hidden;background:#fff}.lk-cv{display:block;width:100%;outline-offset:-2px;touch-action:pan-y}.lk-tip{position:absolute;display:none;pointer-events:none;background:#14171c;color:#fff;font:13px Arial,sans-serif;padding:4px 8px;border-radius:5px;white-space:pre;z-index:3}.lk-rb{position:absolute;display:none;pointer-events:none;border:1.5px dashed #e0115f}.lk-msg{font-size:13px;opacity:.8;margin:4px 0;min-height:1em}.lk-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.lk-r label{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0}.lk-r select,.lk-r input{width:auto}.lk-b{min-height:38px;padding:0 13px;border:1px solid #b9c3d1;border-radius:8px;background:#fff;color:#1e2a44;font-weight:600;cursor:pointer}.lk-b.pri{background:var(--lk-a);border-color:var(--lk-a);color:#fff}.lk-b:disabled{opacity:.5}.lk-tb td{font-size:13px;padding:3px 6px}.lk-pn{position:absolute;z-index:50;text-align:left;overflow:auto;background:#fff;color:#14171c;border:1px solid #aab4c2;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.28);font:14px/1.4 Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif}.lk-pn header{all:unset;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#1e2a44;color:#fff;padding:7px 12px;cursor:move;z-index:1}.lk-pn header{gap:8px}.lk-pn header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk-pn header button{width:auto;flex:none;background:#fff;border:0;border-radius:6px;color:#b3261e;font:700 14px Arial,"Microsoft JhengHei",sans-serif;white-space:nowrap;cursor:pointer;min-height:30px;padding:0 10px}.lk-pn header button:hover{background:#b3261e;color:#fff}.lk-pn details{margin:0;padding:4px 12px;border-bottom:1px solid #e3e6ea}.lk-pn summary{cursor:pointer;font-weight:700;padding:4px 0}.lk-g{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:4px 0 8px}.lk-pn label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#4d535c;margin:0}.lk-pn *{box-sizing:border-box}.lk-pn input,.lk-pn select,.lk-pn textarea{width:100%;min-height:32px;padding:4px 6px;border:1px solid #c3ccd8;border-radius:5px;background:#fff;color:#14171c;font-size:14px}.lk-pn input[type=checkbox]{width:18px;min-height:18px}.lk-pn .lk-g>button{min-height:34px;border:1px solid #b9c3d1;border-radius:6px;background:#f4f6f9;color:#14171c;cursor:pointer}.lk-full{grid-column:1/-1}.lk-gk{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0}.lk-gk button{width:24px;height:24px;min-height:24px;padding:0;border:1px solid #d5dbe4;border-radius:4px;background:#fafbfc;color:#14171c;cursor:pointer;font:14px "Times New Roman",serif}';
+function init(o) { A = Object.assign(A, o); if (o.name) { A.name0 = o.name; A.name = () => A.nm || A.name0() || 'data'; } document.head.append(h('style', { html: CSS })); if (o.compute) UI.cp = o.compute; if (o.cpAt) { UI.cpAt = o.cpAt; UI.cpNote = o.cpNote; setTimeout(compUI, 0); } document.addEventListener('change', e => { if (!e.target.closest('.lk-pn')) touch(); }, true); }
 async function restore() { if (A.noAuto || !opt.on) return false; try { const j = await idb(s => s.get('auto')); if (j) { await load(j); return true; } } catch { } return false; }
 return { init, mount, ui, Plot, plots, panel, save, pjName, zip, xlsx, docx, pptx, pdf, csvBlob, pngBlob, project, load, restore, autosave, touch, compute: run, speed, cmap, clean, h, esc, S0, PG, PAL, CP, compUI };
 })();
@@ -359,8 +371,8 @@ header button{background:transparent;color:#fff;border-color:#3b4f86}
 header button.on{background:#fff;color:var(--band)}
 </style>
 <header><div class="w">
-  <div><h1><span data-t="title">SpinLab 自旋波計算</span> <span class="ver">v0.11.1</span></h1><p data-t="sub">線性自旋波理論（LSWT）計算器：由 CIF／mCIF 或手動輸入建立晶體與磁結構，依空間群設定交換與 DM 作用，計算磁振子色散、S(Q,ω)、粉末平均與磁繞射峰，並可擬合實驗色散、尋找古典基態。</p></div>
-  <div class="ctl"><button id="lzh">中文</button><button id="len" class="on">English</button></div>
+  <div><h1><span data-t="title">SpinLab 自旋波計算</span> <span class="ver">v0.11.3</span></h1><p data-t="sub">線性自旋波理論（LSWT）計算器：由 CIF／mCIF 或手動輸入建立晶體與磁結構，依空間群設定交換與 DM 作用，計算磁振子色散、S(Q,ω)、粉末平均與磁繞射峰，並可擬合實驗色散、尋找古典基態。</p></div>
+  <div class="ctl"><button id="lzh" class="on">中文</button><button id="len">English</button></div>
 </div></header>
 
 <style>
@@ -730,8 +742,8 @@ footer pre{background:#061235;color:#dfe5f5;padding:12px;border-radius:8px;font-
   <p class="note" data-t="fmtHint">點擊圖中任何元素（座標軸、刻度數字、標題、點、線、色階面）即可修改；或從上方選單選擇元素。設定會套用到所有圖並一起輸出。</p>
 </div>
 <footer id="license"><div class="w"><details id="licBox">
-  <summary><h2 data-t="lic">版權與授權</h2><span class="licsum">SpinLab v0.11.1 — Copyright © 2026 Chun-Chuen Yang（楊仲準）· GNU GPL v3 · <span data-t="licSum">無任何擔保；點選展開完整聲明與授權全文</span></span></summary>
-  <p>SpinLab v0.11.1 — Copyright © 2026 Chun-Chuen Yang（楊仲準），National Central University, Department of Physics.</p>
+  <summary><h2 data-t="lic">版權與授權</h2><span class="licsum">SpinLab v0.11.3 — Copyright © 2026 Chun-Chuen Yang（楊仲準）· GNU GPL v3 · <span data-t="licSum">無任何擔保；點選展開完整聲明與授權全文</span></span></summary>
+  <p>SpinLab v0.11.3 — Copyright © 2026 Chun-Chuen Yang（楊仲準），National Central University, Department of Physics.</p>
   <p data-t="lic1">本程式為自由軟體：您可以依照自由軟體基金會發布的 GNU 通用公共授權條款第 3 版（GNU General Public License v3）重新散布及／或修改本程式。</p>
   <p data-t="lic2">本程式散布的目的是希望它有用，但不提供任何擔保；亦不提供對適售性或特定目的適用性的默示擔保。詳情請參閱 GNU 通用公共授權。</p>
   <p data-t="lic3">本程式是以 JavaScript 獨立重新實作 SpinW 所使用的線性自旋波演算法（SpinW：Copyright © S. Tóth and contributors，GPL v3，<a href="https://spinw.org">spinw.org</a>），依據 S. Tóth &amp; B. Lake, J. Phys.: Condens. Matter 27, 166002 (2015)。本程式依 GPL v3 第 5 條屬修改作品，並未獲 SpinW 作者背書。</p>
@@ -2453,7 +2465,7 @@ const MSG = {
     allowed: 'Symmetrised DM (representative bond)', rep: 'Representative bond', powRun: 'Computing powder average…', powDone: 'Powder average done', powNeed: 'The powder average is not computed yet; press "Recompute".', powFail: 'Cannot compute the powder average', cifOk: 'Loaded', cifAtoms: 'magnetic sites', cifNone: 'No magnetic element found in the CIF; add atoms by hand.',
     tooMany: 'Too many spins in the computational cell', linkSave: 'The browser blocked the download: right-click the link to save it', scRot: 'The J-range search needs the commensurate supercell method', scSame: 'Choose different bonds for the x and y axes', scRange: 'Invalid range (max must exceed min)', scRun: 'Searching…', scDone: 'Search done', scFound: 'Grid points where the ground state reproduces the target (similarity ≥ threshold):', scPts: '', scNone: 'No J pair in this range makes the ground state reproduce the target; highest similarity', scHint: 'Other J values, DM or single-ion anisotropy may be needed, or a wider range', scNotStat: 'Note: with the current J the target is not a local energy minimum (similarity after relaxation)', scSim: 'Similarity', scStable: 'stable', scSoft: 'soft modes', scApplyJ: 'Apply J', scApplyJS: 'Apply J and structure', dfsOk: 'DiffractionFit analysis file imported', dfsNoMag: 'This DiffractionFit file has no phase with magnetic moments', dfsInc: 'Incommensurate k: only the real part of the moments was placed in one cell; switch to the rotating frame and check e_u and e_v', dfsMiss: 'Some magnetic sites did not match the symmetry-generated positions; check the explicit spin table', dfsJ: 'The magnetic structure is fixed; enter J for each bond class under Hamiltonian (all are 0 now, so there is no dispersion yet), or fit them to inelastic dispersion points', pngFail: 'Could not make the PNG (canvas too large); try a lower dpi', saved: 'Saved', rightSave: 'The browser blocked the download: right-click (or long-press) the image to save it', jsonOk: 'JSON imported', jsonNoMom: 'No magnetic moments in the JSON; only the crystal structure was imported. Use "Search for k" or "Optimise spins" to set the magnetic structure', jsonNoTR: 'The JSON has no time-reversal information; symmetry expansion assumed +1 for every operator, so check the explicit spin table', jsonInc: 'Incommensurate k: switched to the rotating frame with the first moment as e_u; check e_u and e_v', jsonBad: 'Could not recognise this JSON (no lattice or atoms found)', jsonK: 'expanded to the magnetic supercell with k', spinMis: 'The number of explicit spins does not match the computational cell; press "Fill from the generator" or re-optimise', gsE: 'Optimisation done: classical energy', perSpin: 'meV/spin', needSuper: 'Supercell optimisation needs the commensurate supercell method', ltDone: 'LT result', ltWarn: 'Note: the LT eigenvector has unequal spin lengths (strong constraint not met); confirm with the supercell optimiser.', ltRot: 'Switched to the rotating frame (k is not a simple fraction)', ltSup: 'Matching magnetic supercell set', fitRun: 'Fitting…', fitDone: 'Fit done', fitNeed: 'Enter measured dispersion points and tick at least one parameter first', par: 'Parameter', start: 'Start', fitted: 'Fitted ± σ', chiS: 'χ²/N: ', iters: 'iterations', fitBad: 'data points sit at Q where the structure is not a stable ground state', peakN: 'magnetic Bragg peaks', noPeak: 'No magnetic Bragg peaks (zero net moment pattern or d range too narrow)', mcifRot: 'An incommensurate structure cannot be written as a P1 magnetic cell; use the supercell method', mcifOk: 'mCIF moments loaded', corr: 'Correlations |r|>0.9: ', noAtoms: 'No magnetic atoms', path2: 'The Q path needs at least two points', zeroSpin: 'A spin has zero length (check e_u, e_v)', energy: 'Energy (meV)' }
 };
-let lang = 'en';
+let lang = 'zh';
 const zhText = {};
 document.querySelectorAll('[data-t]').forEach(e => zhText[e.dataset.t] = (e.tagName === 'LABEL' && e.querySelector('input,select')) ? e.firstChild.textContent : e.innerHTML);
 const tr = k => MSG[lang][k] ?? k;
@@ -3080,7 +3092,7 @@ class AccelJob {
       while (lam < 1e12) {
         const dl = LSWT.solveLin(H.map((row, a) => row.map((x, b) => a === b ? x * (1 + lam) + 1e-12 : x)), g.map(x => -x)); if (!dl) { lam *= 10; continue; }
         const q = p.map((x, i) => x + dl[i]), nx = (await ev([q]))[0], c1 = chi(nx.r);
-        if (c1 < c0) { conv = (c0 - c1) / Math.max(c0, 1e-300) < tol; p = q; cur = nx; c0 = c1; lam = Math.max(lam / 10, 1e-9); ok = true; this.emit({ type: 'fprog', it, c: c0 / Math.max(N, 1) }); break; }
+        if (c1 < c0) { conv = (c0 - c1) / Math.max(c0, 1e-300) < tol; p = q; cur = nx; c0 = c1; lam = Math.max(lam / 10, 1e-9); ok = true; this.emit({ type: 'fprog', it, c: c0 / Math.max(N, 1), p: p.slice() }); break; }
         lam *= 10;
       }
       if (!ok || conv) { it++; break; }
@@ -3769,7 +3781,7 @@ function insAuto() {
   const T = insScans.find(s => s.T); if (T) $('insT').value = T.T;
   const emax = Math.max(...insScans.flatMap(s => s.pts.map(p => p.E))); if (!(+$('insEmax').value > 0)) $('insEmax').value = +emax.toFixed(2);
 }
-function insOpt() { return { Emin: num($('insEmin').value) || 0, Emax: num($('insEmax').value) || 1e9, fwhm: Math.max(0.01, num($('insFw').value) || 0.2), T: Math.max(0, num($('insT').value) || 0), nd: Math.max(20, Math.round(+$('insNd').value || 100)), mode: $('insMode').value }; }
+function insOpt() { return { Emin: num($('insEmin').value) || 0, Emax: num($('insEmax').value) || 1e9, fwhm: Math.max(0.01, liveFw ?? (num($('insFw').value) || 0.2)), T: Math.max(0, num($('insT').value) || 0), nd: Math.max(20, Math.round(+$('insNd').value || 100)), mode: $('insMode').value }; }
 function renderIns() {
   $('vIns').hidden = !insScans.length; $('vQE').hidden = !insScans.length || !insIsMap();
   $('insEmpty').hidden = !!insScans.length;
@@ -3817,9 +3829,9 @@ function runInsFit() {
     $('runInsFit').disabled = true; $('insMsg').textContent = tr('fitRun'); $('fitCard').hidden = false; $('fres').innerHTML = ''; $('fitMsg').textContent = tr('fitRun');
     const lab = f => f.t === 'A' ? 'A' : f.t === 'fw' ? 'FWHM' : f.t === 'J' ? (Jg[f.c] || 'J' + (f.c + 1)) : (Jg[f.c] || 'J' + (f.c + 1)) + '·' + f.t, val = (f, J, A) => f.t === 'A' ? A : f.t === 'fw' ? preFit.fw : J[f.c][['J', 'Dx', 'Dy', 'Dz'].indexOf(f.t)];
     insWorker.onmessage = e => {
-      if (e.data.type === 'fprog') { const t = `${tr('fitRun')} ${tr('iters')} ${e.data.it + 1}，χ²/N = ${e.data.c.toPrecision(4)}`; $('insMsg').textContent = t; $('fitMsg').textContent = t; insIt = e.data.it + 1; return; }
+      if (e.data.type === 'fprog') { const t = `${tr('fitRun')} ${tr('iters')} ${e.data.it + 1}，χ²/N = ${e.data.c.toPrecision(4)}`; $('insMsg').textContent = t; $('fitMsg').textContent = t; insIt = e.data.it + 1; liveIns(task, e.data.p); return; }
       if (e.data.type === 'fstep') { setProg(`${tr('progFit')}（${tr('iters')} ${insIt}/${task.maxIter}）`, e.data.n / (task.maxIter * (free.length + 1) + 2)); return; }
-      if (e.data.type !== 'insfdone') return;
+      if (e.data.type !== 'insfdone') return; liveEnd();
       const r = e.data.r; $('runInsFit').disabled = false; $('undoFit').disabled = false; endProg();
       free.forEach((f, i) => { if (f.t === 'A') $('D').value = +r.p[i].toPrecision(6); else if (f.t === 'fw') $('insFw').value = +Math.abs(r.p[i]).toPrecision(5); else Jc[f.c][['J', 'Dx', 'Dy', 'Dz'].indexOf(f.t)] = +r.p[i].toPrecision(6); });
       lastFit = { free, p: r.p, err: r.err, red: r.red, corr: r.corr, chiStart: r.chiStart, chiEnd: r.chiEnd, N: r.N };
@@ -3829,7 +3841,7 @@ function runInsFit() {
       $('fitMsg').textContent = msg; $('insMsg').textContent = msg;
       renderJtab(); compute(); save(); computeInsModel();
     };
-    insWorker.onerror = e => { $('runInsFit').disabled = false; $('plotProg').hidden = true; $('insMsg').textContent = tr('err') + '：' + e.message; };
+    insWorker.onerror = e => { liveEnd(1); $('runInsFit').disabled = false; $('plotProg').hidden = true; $('insMsg').textContent = tr('err') + '：' + e.message; };
     let insIt = 0; setProg(tr('progFit'), 0);
     insWorker.postMessage({ type: 'insfit', task });
   } catch (e) { $('insMsg').textContent = tr('err') + '：' + e.message; }
@@ -3955,7 +3967,7 @@ function initZoom() {
 function openRange() {
   if (!LASTAX) return; const v = LASTAX.v, f = x => +(+x).toPrecision(6);
   $('rgX0').value = f(v.x0); $('rgX1').value = f(v.x1); $('rgY0').value = f(v.y0); $('rgY1').value = f(v.y1);
-  $('rangeDlg').hidden = false; $('rgX0').focus();
+  $('rangeDlg').hidden = false; midDlg($('rangeDlg'), plotCv()); $('rgX0').focus({ preventScroll: true });
 }
 function initRange() {
   $('rgApply').onclick = () => setRange({ x0: num($('rgX0').value), x1: num($('rgX1').value), y0: num($('rgY0').value), y1: num($('rgY1').value) });
@@ -4030,7 +4042,7 @@ async function cloudSave(force) {
   if (CS.busy) { CS.pend = true; return; }
   CS.busy = true;
   try {
-    const t = Date.now(); await CS.db.doc(CS.path).set({ t, v: '0.11.1', json: JSON.stringify({ lang, view, tab: curTab, s: getState() }) });
+    const t = Date.now(); await CS.db.doc(CS.path).set({ t, v: '0.11.3', json: JSON.stringify({ lang, view, tab: curTab, s: getState() }) });
     CS.remote = { t }; $('cloudMsg').textContent = `${tr('csOk')} ${hhmm(t)}`;
   } catch (e) { $('cloudMsg').textContent = `${tr('csFail')}：${e && (e.code || e.message) || e}`; }
   CS.busy = false; if (CS.pend) { CS.pend = false; cloudSave(force); }
@@ -4067,7 +4079,9 @@ function kitReport(l) {
 }
 function kSync() { const keep = view; for (const v of ['map', 'disp', 'pow', 'scan']) { const P = KP[KNAME[v]]; if (!P) continue; view = v; try { P.set(kSpec(v)); } finally { view = keep; } } for (const k in KP) if (!insScans.length && /^INS_|^Experiment$|^Simulation$/.test(k)) KP[k].sp = null; }
 async function kitReady(l) { if (insScans.length && !insModes && last) computeInsModel(); if ($('repPow').checked && last && (!lastPow || lastPow.ver !== modelVer)) runPowder(); for (let i = 0; i < 3000 && ((insScans.length && last && !(insModes && insPrec && insPrec.final)) || ($('repPow').checked && (powBusy || !lastPow))); i++) await new Promise(r => setTimeout(r, 100)); kSync(); return kitReport(l); }
-function kitInit() { LabKit.init({ app: 'SpinLab', ver: '0.11.1', noAuto: true, lang: () => lang, name: sampleName, getState: () => getState(), setState: (st, o) => loadProject(o && o.kit ? { state: st, view: o.view, saved: o.saved } : o, o && o.fname), report: kitReady }); LabKit.mount('ioBox'); window.__ev = c => eval(c); }
+// header button: shows the computing method and leads to its menu above the figure
+function accHead() { const H = document.querySelector('header .w') || document.querySelector('header'), b = document.createElement('button'), q = $('accSel'); b.type = 'button'; b.className = 'lk-cpb'; const set = () => { const o = q.selectedOptions[0]; b.textContent = '⚙ ' + accL('運算方式：', 'Computing: ') + (o ? o.textContent.replace(/[（(].*/, '').trim() : ''); }; b.onclick = () => { $('accRow').scrollIntoView({ block: 'center', behavior: 'smooth' }); q.focus(); }; H.append(b); set(); q.addEventListener('change', set); new MutationObserver(set).observe(q, { childList: true, subtree: true, characterData: true }); }
+function kitInit() { setTimeout(accHead, 0); LabKit.init({ app: 'SpinLab', ver: '0.11.3', noAuto: true, lang: () => lang, name: sampleName, getState: () => getState(), setState: (st, o) => loadProject(o && o.kit ? { state: st, view: o.view, saved: o.saved } : o, o && o.fname), report: kitReady }); LabKit.mount('ioBox'); window.__ev = c => eval(c); }
 function loadProject(o, fname) {
   const s = o.state || o.s; if (!s) throw new Error('project');
   clearModelData(); clearInsData(); gKey = ''; gAph = null; setState(Object.assign({}, base, s)); compute();
@@ -4475,7 +4489,7 @@ function pauseJobs() {
   if (jobsPaused) $('plotProgTxt').textContent = $('plotProgTxt').textContent.replace(/^/, tr('progPausedTag') + ' ');
 }
 function abortJobs() {
-  [...JOBS].forEach(w => { try { w.terminate(); } catch (e) { } }); JOBS.clear();
+  [...JOBS].forEach(w => { try { w.terminate(); } catch (e) { } }); JOBS.clear(); liveEnd(1);
   if (typeof worker !== 'undefined') worker = null; insWorker = null;
   jobsPaused = false; $('progPause').textContent = tr('progPause'); $('plotProg').classList.remove('paused'); $('plotProg').hidden = true;
   ['runPow', 'runInsFit', 'runFit', 'runScan', 'parFit'].forEach(id => { const b = $(id); if (b) b.disabled = false; });
@@ -4571,7 +4585,7 @@ function reportBlocks() {
   let d = null; try { d = derive(s); } catch (e) { }
   const fmt = (v, n = 5) => Number.isFinite(+v) ? String(+(+v).toPrecision(n)) : '—';
   B.push({ t: 'title', x: T(`SpinLab 分析報告：${sampleName()}`, `SpinLab analysis report: ${sampleName()}`) });
-  B.push({ t: 'p', x: `SpinLab v0.11.1 · ${new Date().toLocaleString(en ? 'en-GB' : 'zh-TW')} · ${T('線性自旋波理論（LSWT），Holstein–Primakoff 展開與 Colpa 對角化', 'linear spin-wave theory (LSWT), Holstein–Primakoff expansion and Colpa diagonalisation')}` });
+  B.push({ t: 'p', x: `SpinLab v0.11.3 · ${new Date().toLocaleString(en ? 'en-GB' : 'zh-TW')} · ${T('線性自旋波理論（LSWT），Holstein–Primakoff 展開與 Colpa 對角化', 'linear spin-wave theory (LSWT), Holstein–Primakoff expansion and Colpa diagonalisation')}` });
   // 1 structure
   B.push({ t: 'h', x: T('1. 晶體與磁結構', '1. Crystal and magnetic structure') });
   B.push({ t: 'p', x: T(`晶格 a, b, c = ${s.lat.slice(0, 3).map(v => fmt(v, 6)).join(', ')} Å；α, β, γ = ${s.lat.slice(3).map(v => fmt(v, 5)).join(', ')}°；對稱操作 ${s.ops.split(/\n|;/).filter(x => x.trim()).length} 個${s.useSym ? '' : '（未使用對稱）'}。`, `Lattice a, b, c = ${s.lat.slice(0, 3).map(v => fmt(v, 6)).join(', ')} Å; α, β, γ = ${s.lat.slice(3).map(v => fmt(v, 5)).join(', ')}°; ${s.ops.split(/\n|;/).filter(x => x.trim()).length} symmetry operators${s.useSym ? '' : ' (symmetry not used)'}.`) });
@@ -4716,7 +4730,7 @@ function buildPdf(B) {
   });
   const n = 3 + 3 * np, xref = len;
   put(`xref\n0 ${n}\n0000000000 65535 f \n` + offs.slice(1, n).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
-  put(`trailer\n<< /Size ${n} /Root 1 0 R /Info << /Title (SpinLab report) /Producer (SpinLab v0.11.1) >> >>\nstartxref\n${xref}\n%%EOF\n`);
+  put(`trailer\n<< /Size ${n} /Root 1 0 R /Info << /Title (SpinLab report) /Producer (SpinLab v0.11.3) >> >>\nstartxref\n${xref}\n%%EOF\n`);
   return new Blob(chunks, { type: 'application/pdf' });
 }
 async function exportReport(kind) {
@@ -4754,6 +4768,7 @@ function kSpecMain() { // S(Q,ω), dispersion, powder
   const fd = figData(); if (!fd) return kNo(view === 'pow' ? (powErr ? 'The powder average failed' : 'Computing the powder average…') : 'No model yet');
   const o = { x: { title: fd.ticksX ? '' : supT(fd.xtitle), min: fd.x0, max: fd.x1 }, y: { title: 'Energy (meV)', min: 0 }, series: [], refs: [], texts: [], legend: 'none' };
   if (fd.ticksX) { o.x.ticks = fd.ticksX.map(t => ({ v: t.x, s: t.lab })); o.refs = fd.ticksX.slice(1, -1).map(t => ({ x: t.x, color: fd.kind === 'heat' ? '#ffffff' : '#b0b0b0', w: .5 })); }
+  if (fd.kind === 'heat' && !(fd.y1 > 2e-3) && !(fd.data && fd.data.length)) return kNo('All exchange constants are zero:\nset J in “Exchange and Hamiltonian”');
   if (fd.kind === 'heat') { o.y.max = fd.y1; o.image = { canvas: kImage(fd.grid, fd.nx, fd.ny), x0: fd.x0, x1: fd.x1, y0: 0, y1: fd.y1, smooth: true }; o.cbar = kBar(fd.barLabel); if (view === 'pow') o.texts = kMark(lastPow).map(t => ({ ...t, f: { ...t.f, color: '#ffffff' } })); }
   else {
     o.y.max = fd.em > 0 ? fd.em : fd.yTop / 0.95; const n = fd.sorted.length, M = fd.sorted[0].length, top = fd.sorted.map(r => Math.max(0, ...r.map(x => Number.isFinite(x[0]) ? x[1] : 0)));
@@ -4913,6 +4928,9 @@ const FMT_SEL = { family: FAMILIES, dir: ['in', 'out'], shape: ['square', 'circl
 const COLOR_F = ['color', 'fill', 'weak', 'up', 'down'], BOOL_F = ['bold', 'italic', 'hollow', 'bar', 'scanBar'];
 let fmtKey = null;
 const toHex = c => { if (/^#[0-9a-f]{6}$/i.test(c)) return c; probe.style.color = c; const m = getComputedStyle(probe).color.match(/\d+/g) || [0, 0, 0]; return '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join(''); };
+// format windows sit in the middle of their figure and move with it
+function midDlg(d, cv) { const f = cv.offsetParent && cv.getBoundingClientRect(); if (!f || !f.width) return; const H = cv.closest('.card') || cv.parentElement; if (d.parentElement !== H) H.append(d); if (getComputedStyle(H).position === 'static') H.style.position = 'relative'; const q = H.getBoundingClientRect(); Object.assign(d.style, { position: 'absolute', right: 'auto', bottom: 'auto', width: Math.min(380, f.width - 12) + 'px', maxHeight: Math.max(320, f.height - 12) + 'px' }); d.style.left = f.left - q.left - H.clientLeft + (f.width - d.offsetWidth) / 2 + 'px'; d.style.top = f.top - q.top - H.clientTop + (f.height - d.offsetHeight) / 2 + 'px'; }
+const plotCv = () => document.querySelector('#plotWrapEl .lk-cv') || $('plot');
 function openFmt(key) {
   if (!FMT_FIELDS[key]) return;
   fmtKey = key; const L = FMT_LAB[lang], st = FS[key];
@@ -4928,7 +4946,7 @@ function openFmt(key) {
     return `<label${f === 'text' ? ' style="grid-column:1/-1"' : ''}>${L[f]}${input}</label>`;
   }).join('');
   $('fmtBody').querySelectorAll('input,select').forEach(el => el.addEventListener(el.type === 'text' || el.type === 'number' ? 'input' : 'change', applyFmt));
-  $('fmtDlg').hidden = false; $('fmtPick').focus();
+  $('fmtDlg').hidden = false; midDlg($('fmtDlg'), key === 'heat' ? plotCv() : $('struct')); $('fmtPick').focus({ preventScroll: true });
 }
 function applyFmt() {
   const st = FS[fmtKey];
@@ -5065,6 +5083,31 @@ function doLT() {
 }
 
 // ---------------- fitting ----------------
+// Curves during a fit: the dispersion is recalculated with the current parameters (at most about one fifth of the time);
+// the powder model runs as one extra job at a time. The fit itself is not affected.
+var liveOld = null, liveNext = 0, liveJob = null, liveFw = null;
+function liveDisp(task, p) {
+  const a = performance.now(); if (!last || a < liveNext) return;
+  try {
+    const P = LSWT.prepare(LSWT.buildFromParams(task, p).m); let bad = 0, wmax = 0;
+    const res = last.qs.map(q => { const r = LSWT.spectrum(P, q); if (!r.ok) bad++; r.modes.forEach(x => { if (Number.isFinite(x.w)) wmax = Math.max(wmax, x.w); }); return r.modes; });
+    liveOld = liveOld || last; last = { ...last, P, res, bad, wmax }; drawPlot();
+  } catch (e) { console.log(e); }
+  const b = performance.now(); liveNext = b + Math.max(40, 4 * (b - a));
+}
+function liveIns(task, p) {
+  if (liveJob || !['ins', 'qe'].includes(view)) return;
+  try {
+    const m = LSWT.buildFromParams(task, p).m, i = task.free.findIndex(f => f.t === 'fw'), fw = i >= 0 ? Math.abs(p[i]) : null, w = liveJob = makeWorker(); liveOld = liveOld || { ins: insModes };
+    w.onmessage = e => { if (e.data.type !== 'idone' || w !== liveJob) return; insModes = new Map(e.data.qs.map((q, j) => [q, e.data.modes[j]])); liveFw = fw; w.terminate(); liveJob = null; drawPlot(); };
+    w.onerror = () => { w.terminate(); if (w === liveJob) liveJob = null; };
+    w.postMessage({ type: 'insmodel', m, qs: qeKeys(), nd: task.nd });
+  } catch (e) { liveJob = null; console.log(e); }
+}
+function liveEnd(back) { // back: the fit was stopped or failed, show the model of the input fields again
+  if (liveJob) { liveJob.terminate(); liveJob = null; } liveFw = null; const o = liveOld; liveOld = null; liveNext = 0;
+  if (o && back) { if ('ins' in o) insModes = o.ins; else last = o; drawPlot(); }
+}
 function runFit() {
   try {
     const s = getState(), d = derive(s), data = parseData(s.dat);
@@ -5077,7 +5120,8 @@ function runFit() {
     $('runFit').disabled = true; $('fitCard').hidden = false; $('fres').innerHTML = ''; $('fitMsg').textContent = tr('fitRun');
     const lab = f => f.t === 'A' ? 'A' : f.t === 'J' ? 'J' + (f.c + 1) : 'J' + (f.c + 1) + '·' + f.t, val = (f, J, A) => f.t === 'A' ? A : J[f.c][['J', 'Dx', 'Dy', 'Dz'].indexOf(f.t)];
     fitWorker.onmessage = e => {
-      if (e.data.type === 'fprog') { $('fitMsg').textContent = `${tr('fitRun')} ${tr('iters')} ${e.data.it + 1}，χ²/N = ${e.data.c.toPrecision(4)}`; setProg(`${tr('progFit')}（${tr('iters')} ${e.data.it + 1}/${task.maxIter || 30}）`, (e.data.it + 1) / (task.maxIter || 30)); return; }
+      if (e.data.type === 'fprog') { $('fitMsg').textContent = `${tr('fitRun')} ${tr('iters')} ${e.data.it + 1}，χ²/N = ${e.data.c.toPrecision(4)}`; setProg(`${tr('progFit')}（${tr('iters')} ${e.data.it + 1}/${task.maxIter || 30}）`, (e.data.it + 1) / (task.maxIter || 30)); liveDisp(task, e.data.p); return; }
+      liveEnd();
       const r = e.data.r; $('runFit').disabled = false; $('undoFit').disabled = false; endProg(); lastFit = { free, p: r.p, err: r.err, red: r.red };
       free.forEach((f, i) => { if (f.t === 'A') $('D').value = +r.p[i].toPrecision(8); else Jc[f.c][['J', 'Dx', 'Dy', 'Dz'].indexOf(f.t)] = +r.p[i].toPrecision(8); });
       $('fres').innerHTML = `<tr><td><b>${tr('par')}</b></td><td><b>${tr('start')}</b></td><td><b>${tr('fitted')}</b></td></tr>` + free.map((f, i) => `<tr><td>${lab(f)}</td><td class="mono">${+val(f, preFit.Jc, preFit.A).toPrecision(6)}</td><td class="mono"><b>${+r.p[i].toPrecision(6)}</b> ± ${r.err[i].toPrecision(2)}</td></tr>`).join('');
@@ -5085,7 +5129,7 @@ function runFit() {
       $('fitMsg').textContent = `${tr('fitDone')}：${tr('chiS')}${r.chiStart.toPrecision(4)} → ${r.chiEnd.toPrecision(4)}（${r.iters} ${tr('iters')}）。` + (r.bad ? ` ${r.bad} ${tr('fitBad')}。` : '') + (cr.length ? ' ' + tr('corr') + cr.join('，') : '');
       renderJtab(); compute(); save();
     };
-    fitWorker.onerror = e => { $('runFit').disabled = false; $('fitMsg').textContent = tr('err') + '：' + e.message; };
+    fitWorker.onerror = e => { liveEnd(1); $('runFit').disabled = false; $('fitMsg').textContent = tr('err') + '：' + e.message; };
     fitWorker.postMessage({ type: 'fit', task });
   } catch (e) { $('fitCard').hidden = false; $('fitMsg').textContent = tr('err') + '：' + e.message; }
 }
@@ -5560,7 +5604,7 @@ function start(d) {
   let restored = ''; try { CS.localT0 = (readAutosave() || {}).t || 0; } catch { }
   if (!(d && d.s)) { const a = readAutosave(); if (a && a.s) { d = { s: a.s, lang: a.lang, view: a.view }; restored = `${tr('asRestored')}（${new Date(a.t).toLocaleString()}）`; } }
   if (d && d.s) { setState(Object.assign({}, base, d.s)); } else { setState(blankState()); $('preset').value = ''; }
-  setLang(d && d.lang || 'en');
+  setLang(d && d.lang || 'zh');
   if (restored) $('autoMsg').textContent = tr('asRestored') + restored.slice(tr('asRestored').length);
   compute(); bench(); if (d && d.view && d.view !== 'pow' && d.view !== 'scan' && !(d.view === 'ins' && !insScans.length)) setView(d.view); if (insScans.length) computeInsModel(); save();
   // autosave controls; a change by the person (typing, choosing, dropping a file) allows the copy in Claude's storage to be written
